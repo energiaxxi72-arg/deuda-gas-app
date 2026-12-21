@@ -263,3 +263,76 @@ fig_evol.add_trace(go.Scatter(
 ))
 
 fig_evol.update_layout(
+
+    barmode="stack",
+    yaxis=dict(title="Miles de Millones $"),
+    yaxis2=dict(title="% Atraso", overlaying="y", side="right", range=(0, 100), showgrid=False),
+    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+    margin=dict(l=0, r=0, t=30, b=0),
+    height=330
+)
+st.plotly_chart(fig_evol, use_container_width=True)
+
+st.subheader("🍩 ¿Cómo se reparte esta deuda?")
+if lic_sel in ("Todas las distribuidoras", "Grupo Camuzzi (Sur + Pampeana)"):
+    grupo_col = "Licenciataria"
+else:
+    grupo_col = "Productor"
+
+df_pie = df_mes[df_mes["Stock final deuda"] > 0].groupby(grupo_col)["Stock final deuda"].sum().reset_index()
+df_pie = df_pie.sort_values("Stock final deuda", ascending=False)
+
+if len(df_pie) > 6:
+    top6 = df_pie.head(6)
+    otros = pd.DataFrame({grupo_col: ["Otros"], "Stock final deuda": [df_pie.iloc[6:]["Stock final deuda"].sum()]})
+    df_pie = pd.concat([top6, otros], ignore_index=True)
+
+fig_donut = px.pie(
+    df_pie, values="Stock final deuda", names=grupo_col,
+    hole=0.52, color_discrete_sequence=px.colors.qualitative.Set2
+)
+fig_donut.update_traces(textposition="inside", textinfo="percent+label")
+fig_donut.update_layout(showlegend=False, margin=dict(l=0, r=0, t=10, b=10), height=320)
+st.plotly_chart(fig_donut, use_container_width=True)
+
+st.subheader("🏆 Ranking detallado (Top 10)")
+col_rank = "Productor" if lic_sel != "Todas las distribuidoras" else "Licenciataria"
+if prod_sel != "Todos los productores":
+    col_rank = "Licenciataria"
+
+df_rank = df_mes.groupby(col_rank)[["Stock final deuda", "Vencida"]].sum().reset_index()
+df_rank = df_rank[df_rank["Stock final deuda"] > 0].sort_values("Stock final deuda", ascending=True).tail(10)
+df_rank["% Atraso"] = (df_rank["Vencida"] / df_rank["Stock final deuda"] * 100).clip(0, 100)
+df_rank["Monto_MM"] = df_rank["Stock final deuda"] / 1e9
+
+fig_bar = px.bar(
+    df_rank, x="Monto_MM", y=col_rank, orientation="h",
+    color="% Atraso", color_continuous_scale=("#3b82f6", "#f59e0b", "#dc2626"),
+    range_color=(0, 100), text_auto=".1f",
+    labels={"Monto_MM": "Miles de Millones $", col_rank: ""}
+)
+fig_bar.update_layout(margin=dict(l=0, r=10, t=10, b=0), height=360)
+st.plotly_chart(fig_bar, use_container_width=True)
+
+with st.expander("🔍 Control de calidad de datos y descarga de Excel limpio"):
+    alertas = df_mes[df_mes["Alerta"] != "OK"]
+    if alertas.empty:
+        st.success("✅ Todos los números de esta selección cuadran sin inconsistencias.")
+    else:
+        st.warning(f"Se encontraron **{len(alertas)} registros** con observaciones contables en este filtro:")
+        st.dataframe(
+            alertas[["Licenciataria", "Productor", "Stock final deuda", "Vencida", "Alerta"]],
+            use_container_width=True, hide_index=True
+        )
+
+    buffer = io.BytesIO()
+    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+        df.to_excel(writer, sheet_name="Datos", index=False)
+    st.download_button(
+        label="⬇️ Descargar Excel limpio y unificado (.xlsx)",
+        data=buffer.getvalue(),
+        file_name=f"Deuda_Gas_Limpia_{periodo_sel}.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        use_container_width=True
+    )
+    
