@@ -79,20 +79,20 @@ def normalizar_productor(nombre):
     if pd.isna(nombre):
         return "Sin especificar"
     n = re.sub(r'\s+', ' ', str(nombre).strip().upper())
-    reglas = [
-        (["ENARSA", "ENERGIA ARGENTINA", "INTEGRACION ENERGETICA", "IEASA"], "IEASA (Ex ENARSA)"),
-        (["YPF"], "YPF S.A."),
-        (["TECPETROL"], "Tecpetrol S.A."),
-        (["TOTAL AUSTRAL"], "Total Austral S.A."),
-        (["PAMPA", "PETROBRAS"], "Pampa Energía S.A."),
-        (["PAN AMERICAN SUR"], "Pan American Sur S.A."),
-        (["PAN AMERICAN ENERGY", "PAE"], "Pan American Energy"),
-        (["PLUSPETROL"], "Pluspetrol S.A."),
-        (["WINTERSHALL"], "Wintershall DEA"),
-        (["VISTA"], "Vista Energy"),
-        (["SHELL", "O&G"], "Shell Argentina"),
-        (["CGC", "COMPAÑIA GENERAL DE COMBUSTIBLES"], "CGC S.A."),
-    ]
+    reglas = (
+        (("ENARSA", "ENERGIA ARGENTINA", "INTEGRACION ENERGETICA", "IEASA"), "IEASA (Ex ENARSA)"),
+        (("YPF",), "YPF S.A."),
+        (("TECPETROL",), "Tecpetrol S.A."),
+        (("TOTAL AUSTRAL",), "Total Austral S.A."),
+        (("PAMPA", "PETROBRAS"), "Pampa Energía S.A."),
+        (("PAN AMERICAN SUR",), "Pan American Sur S.A."),
+        (("PAN AMERICAN ENERGY", "PAE"), "Pan American Energy"),
+        (("PLUSPETROL",), "Pluspetrol S.A."),
+        (("WINTERSHALL",), "Wintershall DEA"),
+        (("VISTA",), "Vista Energy"),
+        (("SHELL", "O&G"), "Shell Argentina"),
+        (("CGC", "COMPAÑIA GENERAL DE COMBUSTIBLES"), "CGC S.A."),
+    )
     for claves, limpio in reglas:
         if any(c in n for c in claves):
             return limpio
@@ -150,7 +150,7 @@ st.markdown("## 🔥 Deuda de Distribuidoras de Gas")
 st.caption("Visualizador interactivo · Actualizable desde tu Excel")
 
 with st.expander("📂 Cargar o actualizar archivo Excel (.xlsx)"):
-    archivo_subido = st.file_uploader("Seleccioná tu archivo Excel", type=["xlsx"])
+    archivo_subido = st.file_uploader("Seleccioná tu archivo Excel", type=("xlsx",))
 
 try:
     fuente = archivo_subido if archivo_subido is not None else "Deuda_productores.xlsx"
@@ -263,4 +263,3 @@ fig_evol.add_trace(go.Scatter(
 ))
 
 fig_evol.update_layout(
-    barmode="stack",
