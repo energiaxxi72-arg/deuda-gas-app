@@ -98,7 +98,7 @@ def normalizar_productor(nombre):
             return limpio
     return str(nombre).strip()
 
-@st.cache_data
+@st.cache_data(ttl=60)
 def cargar_datos(archivo):
     xls = pd.ExcelFile(archivo)
     if "Datos" in xls.sheet_names:
@@ -153,7 +153,7 @@ with st.expander("📂 Cargar o actualizar archivo Excel (.xlsx)"):
     archivo_subido = st.file_uploader("Seleccioná tu archivo Excel", type=("xlsx",))
 
 try:
-    fuente = archivo_subido if archivo_subido is not None else "Deuda_productores.xlsx"
+    fuente = archivo_subido if archivo_subido is not None else "Deuda productores.xlsx"
     df = cargar_datos(fuente)
 except Exception:
     st.info("👆 Tocá arriba en **Cargar o actualizar archivo Excel** y subí tu archivo `.xlsx` para ver los gráficos.")
