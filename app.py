@@ -146,7 +146,7 @@ def formatear_pesos(valor):
         return f"${valor/1e9:,.1f} mil M"
     return f"${valor/1e6:,.1f} M"
 
-st.markdown("## 🔥 Deuda de Distribuidoras de Gas")
+st.markdown("## 🔥 Deuda de Deuda con Productores")
 st.caption("Visualizador interactivo · Actualizable desde tu Excel")
 
 with st.expander("📂 Cargar o actualizar archivo Excel (.xlsx)"):
