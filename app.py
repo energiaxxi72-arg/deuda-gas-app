@@ -149,14 +149,10 @@ def formatear_pesos(valor):
 st.markdown("## 🔥 Deuda de Deuda con Productores")
 st.caption("Visualizador interactivo · Actualizable desde tu Excel")
 
-with st.expander("📂 Cargar o actualizar archivo Excel (.xlsx)"):
-    archivo_subido = st.file_uploader("Seleccioná tu archivo Excel", type=("xlsx",))
-
 try:
-    fuente = archivo_subido if archivo_subido is not None else "Deuda productores.xlsx"
-    df = cargar_datos(fuente)
-except Exception:
-    st.info("👆 Tocá arriba en **Cargar o actualizar archivo Excel** y subí tu archivo `.xlsx` para ver los gráficos.")
+    df = cargar_datos("Deuda productores.xlsx")
+except Exception as e:
+    st.error(f"No se pudo leer la base de datos: {e}")
     st.stop()
 
 periodos = sorted(df["Periodo"].unique(), reverse=True)
