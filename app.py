@@ -271,7 +271,7 @@ fig_evol.update_layout(
     margin=dict(l=0, r=0, t=30, b=0),
     height=330
 )
-st.plotly_chart(fig_evol, use_container_width=True)
+st.plotly_chart(fig_evol, use_container_width=True, config={"displayModeBar": False, "staticPlot": True})
 
 st.subheader("🍩 ¿Cómo se reparte esta deuda?")
 if lic_sel in ("Todas las distribuidoras", "Grupo Camuzzi (Sur + Pampeana)"):
@@ -293,7 +293,7 @@ fig_donut = px.pie(
 )
 fig_donut.update_traces(textposition="inside", textinfo="percent+label")
 fig_donut.update_layout(showlegend=False, margin=dict(l=0, r=0, t=10, b=10), height=320)
-st.plotly_chart(fig_donut, use_container_width=True)
+st.plotly_chart(fig_donut, use_container_width=True, config={"displayModeBar": False, "staticPlot": True})
 
 st.subheader("🏆 Ranking detallado (Top 10)")
 col_rank = "Productor" if lic_sel != "Todas las distribuidoras" else "Licenciataria"
@@ -312,7 +312,7 @@ fig_bar = px.bar(
     labels={"Monto_MM": "Miles de Millones $", col_rank: ""}
 )
 fig_bar.update_layout(margin=dict(l=0, r=10, t=10, b=0), height=360)
-st.plotly_chart(fig_bar, use_container_width=True)
+st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "staticPlot": True})
 
 with st.expander("🔍 Control de calidad de datos y descarga de Excel limpio"):
     alertas = df_mes[df_mes["Alerta"] != "OK"]
